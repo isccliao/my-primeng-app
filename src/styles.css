@@ -1,0 +1,16 @@
+/* You can add global styles to this file, and also import other style files */
+
+/* 引入 Tailwind CSS v4 */
+@import "tailwindcss";
+
+/* 引入 PrimeIcons */
+@import "primeicons/primeicons.css";
+
+/* 引入 PrimeNG 的 Tailwind 插件 */
+@plugin "tailwindcss-primeui";
+
+/* 定義主題與 CSS Layer 順序，確保 Tailwind 優先級 */
+@layer theme, base, primeng, components, utilities;
+
+/* 可選：定義暗色模式變體 */
+@custom-variant dark (&:where(.my-app-dark, .my-app-dark *));

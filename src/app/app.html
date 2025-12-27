@@ -1,0 +1,206 @@
+﻿<div class="min-h-screen flex items-center justify-center bg-surface-50 dark:bg-surface-950 p-4 transition-colors duration-500">
+  
+  <!-- 頂部裝飾條 (全域最上方) -->
+  <div class="fixed top-0 left-0 w-full h-1.5 bg-primary z-50 shadow-sm transition-colors duration-500"></div>
+  
+  <!-- 主卡片 -->
+  <div class="relative w-full max-w-xl bg-white/80 dark:bg-surface-900/80 backdrop-blur-xl shadow-2xl rounded-3xl border border-white/20 dark:border-surface-700/30 overflow-hidden">
+    
+    <div class="p-8">
+      <!-- 標題區域 -->
+      <div class="flex justify-between items-start mb-10">
+        <div>
+          <h1 class="text-3xl font-black text-surface-900 dark:text-surface-0 tracking-tighter mb-1">
+            設計 <span class="text-primary">系統</span>
+          </h1>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 bg-primary/10 text-primary text-[10px] font-bold rounded-full uppercase tracking-widest border border-primary/20">
+              v21.0.0
+            </span>
+            <span class="text-[10px] text-surface-400 font-medium uppercase tracking-widest">
+              {{ currentTheme() }}  {{ currentPrimary() }}
+            </span>
+          </div>
+        </div>
+        
+        <!-- 深色模式切換 (帶動畫圖示) -->
+        <button 
+          (click)="toggleDarkMode()"
+          class="group relative w-12 h-12 flex items-center justify-center rounded-2xl bg-surface-100 dark:bg-surface-800 hover:bg-primary/10 dark:hover:bg-primary/20 transition-all duration-300 shadow-inner overflow-hidden"
+        >
+          <div class="relative w-6 h-6 transition-transform duration-500" [class.rotate-[360deg]]="isDark()">
+            @if (isDark()) {
+              <i class="pi pi-sun text-xl text-amber-400 absolute inset-0 flex items-center justify-center animate-in zoom-in duration-300"></i>
+            } @else {
+              <i class="pi pi-moon text-xl text-indigo-600 absolute inset-0 flex items-center justify-center animate-in zoom-in duration-300"></i>
+            }
+          </div>
+          <!-- 懸停光暈 -->
+          <div class="absolute inset-0 opacity-0 group-hover:opacity-100 bg-radial-gradient from-primary/20 to-transparent transition-opacity duration-300"></div>
+        </button>
+      </div>
+
+      <!-- 區塊 1: 框架風格 -->
+      <div class="mb-8">
+        <div class="flex items-center gap-2 mb-4">
+          <div class="w-1 h-4 bg-primary rounded-full"></div>
+          <label class="text-xs font-bold text-surface-500 uppercase tracking-widest">1. 選擇框架風格 (Preset)</label>
+        </div>
+        <div class="grid grid-cols-4 gap-2">
+          @for (t of presetNames; track t) {
+            <p-button 
+              (click)="changeTheme(t)"
+              [label]="t"
+              [severity]="currentTheme() === t ? undefined : 'secondary'"
+              [outlined]="currentTheme() !== t"
+              size="small"
+              styleClass="w-full justify-center"
+            />
+          }
+        </div>
+      </div>
+
+      <!-- 區塊 2: 品牌主色 -->
+      <div class="mb-6">
+        <div class="flex items-center gap-2 mb-3">
+          <div class="w-1 h-4 bg-primary rounded-full"></div>
+          <label class="text-[10px] font-bold text-surface-500 uppercase tracking-widest">2. 品牌識別色 (Primary Color)</label>
+        </div>
+        <div class="grid grid-cols-9 gap-2 p-3 bg-surface-50 dark:bg-surface-800/50 rounded-2xl border border-surface-200/50 dark:border-surface-700/50">
+          @for (color of primaryColors(); track color.name) {
+            <button 
+              (click)="changePrimary(color.name)"
+              [style.background-color]="color.name === 'noir' ? (isDark() ? '#ffffff' : '#000000') : primaryDisplayColors[color.name]"
+              [class.ring-2]="currentPrimary() === color.name"
+              class="w-full aspect-square rounded-full cursor-pointer hover:scale-110 transition-all duration-300 ring-primary/30 shadow-sm border border-white dark:border-surface-900 flex items-center justify-center"
+              [title]="color.name">
+              @if (currentPrimary() === color.name) {
+                <i class="pi pi-check text-[8px]" 
+                   [style.color]="color.name === 'noir' ? (isDark() ? '#000000' : '#ffffff') : 'white'"></i>
+              }
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- 區塊 2.5: 表面色系 (Surface) -->
+      <div class="mb-8">
+        <div class="flex items-center gap-2 mb-3">
+          <div class="w-1 h-4 bg-primary rounded-full"></div>
+          <label class="text-[10px] font-bold text-surface-500 uppercase tracking-widest">2.5 表面色系 (Surface Color)</label>
+        </div>
+        <div class="grid grid-cols-4 gap-2 p-3 bg-surface-50 dark:bg-surface-800/50 rounded-2xl border border-surface-200/50 dark:border-surface-700/50">
+          @for (s of surfaces; track s.name) {
+            <button 
+              (click)="changeSurface(s.name)"
+              class="group flex items-center justify-center gap-1.5 py-1.5 rounded-lg border transition-all duration-300"
+              [class]="currentSurface() === s.name 
+                ? 'bg-surface-900 dark:bg-surface-0 text-surface-0 dark:text-surface-900 border-transparent shadow-sm' 
+                : 'bg-white dark:bg-surface-800 text-surface-600 dark:text-surface-400 border-surface-200 dark:border-surface-700 hover:border-primary'">
+              <div class="w-2.5 h-2.5 rounded-full" [style.background-color]="surfaceColors[s.name]"></div>
+              <span class="text-[9px] font-bold capitalize">{{ s.name }}</span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- 區塊 3: 互動預覽 -->
+      <div class="space-y-4">
+        <div class="flex items-center gap-2 mb-2">
+          <div class="w-1 h-4 bg-primary rounded-full"></div>
+          <label class="text-xs font-bold text-surface-500 uppercase tracking-widest">3. 組件預覽</label>
+        </div>
+        
+        <!-- 不同 Preset 的按鈕樣式差異最明顯 -->
+        <div class="grid grid-cols-2 gap-4">
+          <p-button label="Primary" icon="pi pi-check" class="w-full" styleClass="w-full" />
+          <p-button label="Secondary" icon="pi pi-times" severity="secondary" class="w-full" styleClass="w-full" />
+        </div>
+        
+        <!-- 更多元件展示 -->
+        <div class="flex items-center gap-4 p-3 bg-surface-100 dark:bg-surface-800 rounded-xl">
+          <input pInputText placeholder="輸入文字..." class="flex-1" />
+          <p-toggleSwitch [(ngModel)]="toggleValue" />
+        </div>
+        
+        <div class="grid grid-cols-3 gap-2">
+          <p-button label="Success" severity="success" size="small" styleClass="w-full" />
+          <p-button label="Warning" severity="warn" size="small" styleClass="w-full" />
+          <p-button label="Danger" severity="danger" size="small" styleClass="w-full" />
+        </div>
+
+        <!-- Tailwind CSS 驗證區塊 -->
+        <div class="mt-6 p-4 rounded-2xl border-2 border-dashed border-primary/30 bg-gradient-to-br from-primary/5 to-transparent">
+          <div class="flex items-center gap-2 mb-3">
+            <div class="w-1 h-4 bg-gradient-to-b from-cyan-400 to-blue-600 rounded-full"></div>
+            <label class="text-xs font-bold text-surface-500 uppercase tracking-widest">Tailwind CSS v4 驗證</label>
+          </div>
+          
+          <!-- Tailwind 專屬功能展示 -->
+          <div class="space-y-3">
+            <!-- 1. Hover/Group 效果 -->
+            <div class="group flex items-center gap-3 p-2 rounded-lg hover:bg-primary/10 transition-all cursor-pointer">
+              <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-pink-500 to-violet-500 group-hover:scale-110 group-hover:rotate-12 transition-all duration-300"></div>
+              <div>
+                <p class="text-xs font-semibold text-surface-700 dark:text-surface-200 group-hover:text-primary transition-colors">Hover 互動效果</p>
+                <p class="text-[10px] text-surface-400">group-hover:scale-110 group-hover:rotate-12</p>
+              </div>
+            </div>
+            
+            <!-- 2. 動態漸層 + 動畫 -->
+            <div class="flex items-center gap-3 p-2">
+              <div class="w-8 h-8 rounded-full bg-gradient-to-r from-green-400 via-cyan-500 to-blue-500 animate-pulse"></div>
+              <div>
+                <p class="text-xs font-semibold text-surface-700 dark:text-surface-200">漸層 + 動畫</p>
+                <p class="text-[10px] text-surface-400">animate-pulse + gradient</p>
+              </div>
+            </div>
+            
+            <!-- 3. Arbitrary Values 任意值 -->
+            <div class="flex items-center gap-3 p-2">
+              <div class="w-[33px] h-[33px] rounded-[7px] bg-[#ff6b35] shadow-[0_4px_14px_rgba(255,107,53,0.4)]"></div>
+              <div>
+                <p class="text-xs font-semibold text-surface-700 dark:text-surface-200">任意值語法</p>
+                <p class="text-[10px] text-surface-400">w-[33px] bg-[#ff6b35] shadow-[...]</p>
+              </div>
+            </div>
+            
+            <!-- 4. Dark Mode -->
+            <div class="flex items-center gap-3 p-2 rounded-lg bg-white dark:bg-surface-800 border border-surface-200 dark:border-surface-700">
+              <div class="w-8 h-8 rounded-lg bg-yellow-400 dark:bg-indigo-500 transition-colors duration-500"></div>
+              <div>
+                <p class="text-xs font-semibold text-surface-700 dark:text-surface-200">深色模式</p>
+                <p class="text-[10px] text-surface-400">dark:bg-indigo-500 (切換上方🌙測試)</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 視覺回饋 -->
+        <div class="mt-6 p-4 rounded-2xl bg-surface-900 dark:bg-black text-white overflow-hidden relative group">
+          <div class="flex justify-between items-center relative z-10">
+            <span class="text-[10px] font-mono text-surface-400">語義化色盤狀態 (Semantic Palette)</span>
+            <div class="flex gap-1">
+              <div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+              <div class="w-2 h-2 rounded-full bg-primary"></div>
+            </div>
+          </div>
+          <div class="mt-3 flex gap-2 h-12">
+            <div class="flex-1 bg-primary rounded-lg flex items-center justify-center text-[10px] font-bold text-primary-contrast">主色</div>
+            <div class="flex-1 bg-surface-700 rounded-lg"></div>
+            <div class="flex-1 bg-surface-500 rounded-lg"></div>
+            <div class="flex-1 bg-surface-300 rounded-lg"></div>
+          </div>
+          <!-- 背景光暈 -->
+          <div class="absolute -right-10 -bottom-10 w-32 h-32 bg-primary/20 blur-3xl rounded-full group-hover:bg-primary/40 transition-colors duration-700"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 頁腳資訊 -->
+    <div class="px-8 py-4 bg-surface-50 dark:bg-surface-800/30 border-t border-surface-100 dark:border-surface-700/50 flex justify-between items-center">
+      <span class="text-[9px] text-surface-400 font-medium uppercase tracking-tighter">Angular 21 + PrimeNG 21 + Tailwind v4</span>
+      <i class="pi pi-github text-surface-400 hover:text-primary cursor-pointer transition-colors"></i>
+    </div>
+  </div>
+</div>
